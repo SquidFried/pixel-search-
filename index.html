@@ -1,0 +1,133 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="theme-color" content="#292929">
+  <meta name="description" content="Pixel Search — multilingual AI search assistant">
+
+  <title>Pixel Search</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+  <main class="app-container">
+
+    <!-- HEADER -->
+    <header class="header">
+
+      <div class="brand">
+        <img
+          src="assets/icons/logo.png"
+          alt="Pixel Search logo"
+          class="brand-logo"
+        >
+
+        <span class="brand-name">PIXEL SEARCH</span>
+      </div>
+
+      <div class="header-actions">
+
+        <select id="language" aria-label="Language">
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
+        </select>
+
+        <button
+          type="button"
+          class="icon-button"
+          id="settings-button"
+          aria-label="Settings"
+        >
+          ⚙
+        </button>
+
+      </div>
+    </header>
+
+
+    <!-- SEARCH -->
+    <section class="search-section">
+
+      <h1 data-i18n="heading">Поиск информации</h1>
+
+      <form id="search-form">
+
+        <input
+          type="search"
+          id="search-input"
+          data-i18n-placeholder="placeholder"
+          placeholder="Введите поисковый запрос..."
+          autocomplete="off"
+          required
+        >
+
+        <button
+          type="submit"
+          id="search-button"
+          data-i18n="search"
+        >
+          ⌕ НАЙТИ
+        </button>
+
+      </form>
+
+    </section>
+
+
+    <!-- RESULTS -->
+    <section class="results-section">
+
+      <h2 data-i18n="results">Результаты поиска</h2>
+
+      <div
+        id="results"
+        class="results-box"
+        aria-live="polite"
+      >
+        <p data-i18n="empty">
+          Здесь появятся найденные материалы.
+        </p>
+      </div>
+
+    </section>
+
+
+    <!-- VPN NOTICE -->
+    <aside class="vpn-notice">
+
+      <span class="vpn-symbol">◆</span>
+
+      <p data-i18n="vpn">
+        Рекомендуется VPN для более обширного поиска
+      </p>
+
+    </aside>
+
+
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>PIXEL SEARCH</span>
+      <span class="footer-divider">◆</span>
+      <span data-i18n="footer">Информационный инструмент</span>
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
