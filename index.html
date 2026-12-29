@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -16,7 +15,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
 </head>
 
 <body>
@@ -48,11 +50,11 @@
 
         <button
           type="button"
-          class="icon-button"
+          class="settings-button"
           id="settings-button"
-          aria-label="Settings"
+          data-i18n="settings"
         >
-          ⚙
+          НАСТРОЙКИ
         </button>
 
       </div>
@@ -80,7 +82,7 @@
           id="search-button"
           data-i18n="search"
         >
-          ⌕ НАЙТИ
+          НАЙТИ
         </button>
 
       </form>
@@ -109,10 +111,8 @@
     <!-- VPN NOTICE -->
     <aside class="vpn-notice">
 
-      <span class="vpn-symbol">◆</span>
-
       <p data-i18n="vpn">
-        Рекомендуется VPN для более обширного поиска
+        Рекомендуется VPN для более обширного поиска.
       </p>
 
     </aside>
@@ -121,8 +121,10 @@
     <!-- FOOTER -->
     <footer class="footer">
       <span>PIXEL SEARCH</span>
-      <span class="footer-divider">◆</span>
-      <span data-i18n="footer">Информационный инструмент</span>
+
+      <span data-i18n="footer">
+        Информационный инструмент
+      </span>
     </footer>
 
   </main>
