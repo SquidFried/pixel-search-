@@ -1,210 +1,135 @@
-/* =================================
-   PIXEL SEARCH — CLOUDFLARE WORKER
-================================= */
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-const DDG_HTML = "https://html.duckduckgo.com/html/?q=";
-const DDG_LITE = "https://lite.duckduckgo.com/lite/?q=";
-const DEEPSEEK_URL = "https://api.deepseek.com/chat/completions";
+  <meta name="theme-color" content="#292929">
+  <meta name="description" content="Pixel Search — multilingual AI search assistant">
 
-// Ключевые слова для предварительной пометки 18+
-const ADULT_KEYWORDS = [
-  "порно", "porn", "кровь", "blood", "убийств", "murder", "kill",
-  "живодёрств", "живодерств", "animal cruelty", "gore", "nsfw",
-  "18+", "xxx", "эротик", "erotic"
-];
+  <title>Pixel Search</title>
 
-function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8" }
-  });
-}
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
 
-function stripTags(html) {
-  return html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
-}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-function decodeEntities(text) {
-  return text
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, "\"")
-    .replace(/&#39;/g, "'")
-    .replace(/&nbsp;/g, " ");
-}
+  <link
+    href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  >
+</head>
 
-function unwrapDdgUrl(href) {
-  const match = href.match(/uddg=([^&]+)/);
-  if (match) {
-    try { return decodeURIComponent(match[1]); } catch { return href; }
-  }
-  return href;
-}
+<body>
 
-async function searchDuckDuckGo(query) {
-  const url = DDG_HTML + encodeURIComponent(query);
+  <main class="app-container">
 
-  let res = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; PixelSearch/1.0)" }
-  });
+    <!-- HEADER -->
+    <header class="header">
 
-  // Fallback на Lite при 202 / CAPTCHA
-  if (!res.ok || res.status === 202) {
-    res = await fetch(DDG_LITE + encodeURIComponent(query), {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; PixelSearch/1.0)" }
-    });
-  }
+      <div class="brand">
+        <img
+          src="assets/icons/logo.png"
+          alt="Pixel Search logo"
+          class="brand-logo"
+        >
 
-  if (!res.ok) {
-    throw new Error("DuckDuckGo returned " + res.status);
-  }
+        <span class="brand-name">PIXEL SEARCH</span>
+      </div>
 
-  const html = await res.text();
-  const results = [];
+      <div class="header-actions">
 
-  const linkRegex = /<a[^>]+class="result__a"[^>]+href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g;
-  const snippetRegex = /<a[^>]+class="result__snippet"[^>]*>([\s\S]*?)<\/a>/g;
+        <select id="language" aria-label="Language">
+          <option value="ru">RU</option>
+          <option value="en">EN</option>
+          <option value="de">DE</option>
+          <option value="fr">FR</option>
+          <option value="es">ES</option>
+        </select>
 
-  const links = [...html.matchAll(linkRegex)];
-  const snippets = [...html.matchAll(snippetRegex)];
+        <button
+          type="button"
+          class="settings-button"
+          id="settings-button"
+          data-i18n="settings"
+        >
+          НАСТРОЙКИ
+        </button>
 
-  for (let i = 0; i < links.length; i++) {
-    const href = unwrapDdgUrl(links[i][1]);
-    const title = decodeEntities(stripTags(links[i][2]));
-    const snippet = snippets[i] ? decodeEntities(stripTags(snippets[i][1])) : "";
+      </div>
+    </header>
 
-    if (title && href) {
-      results.push({ title, url: href, snippet });
-    }
-  }
 
-  // Ничего не выбрасываем — возвращаем все найденные результаты
-  return results;
-}
+    <!-- SEARCH -->
+    <section class="search-section">
 
-function detectAdultByKeywords(results) {
-  const haystack = results
-    .map(r => (r.title + " " + r.snippet).toLowerCase())
-    .join(" ");
+      <h1 data-i18n="heading">Поиск информации</h1>
 
-  return ADULT_KEYWORDS.some(word => haystack.includes(word.toLowerCase()));
-}
+      <form id="search-form">
 
-function buildPrompt(query, language, results) {
-  const context = results
-    .map((r, i) => `${i + 1}. ${r.title}\n${r.url}\n${r.snippet}`)
-    .join("\n\n");
+        <input
+          type="search"
+          id="search-input"
+          data-i18n-placeholder="placeholder"
+          placeholder="Введите поисковый запрос..."
+          autocomplete="off"
+          required
+        >
 
-  const system = [
-    "Ты — поисковый ассистент Pixel Search.",
-    "Твоя задача — СОБРАТЬ ВСЮ найденную информацию компактно, БЕЗ обрезания и БЕЗ отбрасывания.",
-    "Шаблон — это ОФОРМЛЕНИЕ вывода, а не фильтр. Не вырезай ничего по смыслу.",
-    "Отвечай на языке: " + language + ".",
-    "",
-    "Стилистика вывода (соблюдать строго):",
-    "- Заголовок: **[Text]** заголовок",
-    "- Информация второго плана: [Text]",
-    "- Перечисление/абзац, заканчивается ';': -text ... ;",
-    "- Указание на источник: -> [text]",
-    "- Обычная вставка: ·",
-    "- Предупреждение: !",
-    "- Приблизительная информация: ~/≈",
-    "- Совет/предложение: [?]",
-    "- Скобки только квадратные [], круглые () не использовать.",
-    "- Квадратные скобки — декорация, не терять.",
-    "",
-    "Если в собранном контенте есть кровь, порно, убийства, живодёрство —",
-    "верни поле adult: true и adultGate: \"Вам есть 18 лет?\".",
-    "Дату рождения не спрашивай и не используй.",
-    "",
-    "Верни строго JSON:",
-    "{\"adult\": boolean, \"adultGate\": string|null, \"formatted\": string, \"sources\": string[]}"
-  ].join("\n");
+        <button
+          type="submit"
+          id="search-button"
+          data-i18n="search"
+        >
+          НАЙТИ
+        </button>
 
-  return [
-    { role: "system", content: system },
-    { role: "user", content: `Запрос: ${query}\n\nРезультаты поиска:\n${context}` }
-  ];
-}
+      </form>
 
-async function callDeepSeek(env, messages) {
-  const res = await fetch(DEEPSEEK_URL, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": "Bearer " + env.DEEPSEEK_API_KEY
-    },
-    body: JSON.stringify({
-      model: "deepseek-chat",
-      messages,
-      response_format: { type: "json_object" }
-    })
-  });
+    </section>
 
-  if (!res.ok) {
-    throw new Error("DeepSeek returned " + res.status);
-  }
 
-  return await res.json();
-}
+    <!-- RESULTS -->
+    <section class="results-section">
 
-export default {
-  async fetch(request, env, ctx) {
-    if (request.method !== "POST") {
-      return jsonResponse({ status: "error", message: "POST only" }, 405);
-    }
+      <h2 data-i18n="results">Результаты поиска</h2>
 
-    let body;
-    try {
-      body = await request.json();
-    } catch {
-      return jsonResponse({ status: "error", message: "Invalid JSON" }, 400);
-    }
+      <div
+        id="results"
+        class="results-box"
+        aria-live="polite"
+      >
+        <p data-i18n="empty">
+          Здесь появятся найденные материалы.
+        </p>
+      </div>
 
-    const query = (body.query || "").trim();
-    const language = body.language || "ru";
+    </section>
 
-    if (!query) {
-      return jsonResponse({ status: "error", message: "Empty query" }, 400);
-    }
 
-    try {
-      // 1. DuckDuckGo
-      const results = await searchDuckDuckGo(query);
+    <!-- VPN NOTICE -->
+    <aside class="vpn-notice">
 
-      // 2. Предварительная пометка 18+ по ключевым словам
-      const keywordAdult = detectAdultByKeywords(results);
+      <p data-i18n="vpn">
+        Рекомендуется VPN для более обширного поиска.
+      </p>
 
-      // 3. DeepSeek — сбор по шаблону
-      const messages = buildPrompt(query, language, results);
-      const deepseek = await callDeepSeek(env, messages);
+    </aside>
 
-      const content = deepseek.choices?.[0]?.message?.content || "{}";
-      let parsed = {};
-      try { parsed = JSON.parse(content); } catch { parsed = {}; }
 
-      const adult = Boolean(parsed.adult) || keywordAdult;
+    <!-- FOOTER -->
+    <footer class="footer">
+      <span>PIXEL SEARCH</span>
 
-      // 4. Возврат фронтенду
-      return jsonResponse({
-        status: "ok",
-        project: "Pixel Search",
-        query,
-        language,
-        results,
-        adult,
-        adultGate: adult ? (parsed.adultGate || "Вам есть 18 лет?") : null,
-        formatted: parsed.formatted || "",
-        sources: parsed.sources || results.map(r => r.url)
-      });
+      <span data-i18n="footer">
+        Информационный инструмент
+      </span>
+    </footer>
 
-    } catch (error) {
-      return jsonResponse({
-        status: "error",
-        project: "Pixel Search",
-        message: error.message
-      }, 500);
-    }
-  }
-};
+  </main>
+
+  <script src="app.js"></script>
+
+</body>
+</html>
