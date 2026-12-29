@@ -3,7 +3,7 @@
    PIXEL SEARCH — APPLICATION
 ================================= */
 
-const WORKER_URL = "https://pixel-search-api.buravleva5zx.workers.dev/";
+const WORKER_URL = "https://pixel-search-api.diggog466.workers.dev/";
 
 const languageSelect = document.getElementById("language");
 const searchForm = document.getElementById("search-form");
