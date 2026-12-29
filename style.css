@@ -343,3 +343,78 @@ input:focus-visible {
     font-size: 12px;
   }
 }
+/* =================================
+   18+ GATE
+================================= */
+
+.adult-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  background: var(--surface-light);
+  border: 1px solid var(--pink-muted);
+  border-radius: 3px;
+}
+
+.adult-gate p {
+  color: var(--pink-light);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.adult-gate button {
+  min-height: 40px;
+  padding: 8px 16px;
+  color: var(--pink-light);
+  background: var(--surface);
+  border: 1px solid var(--pink-muted);
+  border-radius: 3px;
+  font-size: 15px;
+}
+
+.adult-gate button:hover {
+  background: var(--surface-light);
+  border-color: var(--pink);
+}
+
+.adult-gate button:active {
+  background: var(--pink-muted);
+  color: #292929;
+}
+
+/* =================================
+   FORMATTED OUTPUT (шаблон DeepSeek)
+================================= */
+
+.formatted-output {
+  margin: 0;
+  padding: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+/* =================================
+   MOBILE — дополнение
+================================= */
+
+@media (max-width: 600px) {
+  .adult-gate {
+    padding: 14px;
+    gap: 10px;
+  }
+
+  .adult-gate button {
+    min-height: 38px;
+    font-size: 14px;
+  }
+
+  .formatted-output {
+    font-size: 15px;
+  }
+}
