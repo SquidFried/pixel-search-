@@ -3,6 +3,8 @@
    PIXEL SEARCH — APPLICATION
 ================================= */
 
+const WORKER_URL = "https://pixel-search-api.buravleva5zx.workers.dev/";
+
 const languageSelect = document.getElementById("language");
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
@@ -20,7 +22,10 @@ const translations = {
     vpn: "Рекомендуется VPN для более обширного поиска.",
     footer: "Информационный инструмент",
     settings: "НАСТРОЙКИ",
-    notConnected: "Поисковая система пока не подключена."
+    notConnected: "Поисковая система пока не подключена.",
+    connecting: "Проверяем соединение с сервером...",
+    connected: "Соединение с сервером Pixel Search установлено. Поиск пока не подключён.",
+    connectionError: "Не удалось связаться с сервером. Попробуйте позже."
   },
 
   en: {
@@ -32,7 +37,10 @@ const translations = {
     vpn: "VPN is recommended for a broader search.",
     footer: "Information tool",
     settings: "SETTINGS",
-    notConnected: "The search engine is not connected yet."
+    notConnected: "The search engine is not connected yet.",
+    connecting: "Checking server connection...",
+    connected: "Connection to the Pixel Search server established. Search is not connected yet.",
+    connectionError: "Could not connect to the server. Please try again later."
   },
 
   de: {
@@ -44,7 +52,10 @@ const translations = {
     vpn: "Ein VPN wird für eine umfassendere Suche empfohlen.",
     footer: "Informationstool",
     settings: "EINSTELLUNGEN",
-    notConnected: "Die Suchmaschine ist noch nicht verbunden."
+    notConnected: "Die Suchmaschine ist noch nicht verbunden.",
+    connecting: "Serververbindung wird überprüft...",
+    connected: "Verbindung zum Pixel-Search-Server hergestellt. Die Suche ist noch nicht verbunden.",
+    connectionError: "Verbindung zum Server fehlgeschlagen. Bitte später erneut versuchen."
   },
 
   fr: {
@@ -56,7 +67,10 @@ const translations = {
     vpn: "Un VPN est recommandé pour une recherche plus large.",
     footer: "Outil d'information",
     settings: "PARAMÈTRES",
-    notConnected: "Le moteur de recherche n'est pas encore connecté."
+    notConnected: "Le moteur de recherche n'est pas encore connecté.",
+    connecting: "Vérification de la connexion au serveur...",
+    connected: "Connexion au serveur Pixel Search établie. La recherche n'est pas encore connectée.",
+    connectionError: "Impossible de joindre le serveur. Réessayez plus tard."
   },
 
   es: {
@@ -68,7 +82,10 @@ const translations = {
     vpn: "Se recomienda usar VPN para una búsqueda más amplia.",
     footer: "Herramienta de información",
     settings: "AJUSTES",
-    notConnected: "El motor de búsqueda aún no está conectado."
+    notConnected: "El motor de búsqueda aún no está conectado.",
+    connecting: "Comprobando la conexión con el servidor...",
+    connected: "Conexión con el servidor Pixel Search establecida. La búsqueda aún no está conectada.",
+    connectionError: "No se pudo conectar con el servidor. Inténtalo más tarde."
   }
 };
 
@@ -109,9 +126,9 @@ languageSelect.addEventListener("change", () => {
 });
 
 
-// SEARCH FORM
+// SEARCH FORM — WORKER CONNECTION TEST
 
-searchForm.addEventListener("submit", event => {
+searchForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   const query = searchInput.value.trim();
@@ -120,21 +137,55 @@ searchForm.addEventListener("submit", event => {
     return;
   }
 
-  const language = languageSelect.value;
-  const message = translations[language].notConnected;
+  const language = translations[languageSelect.value]
+    ? languageSelect.value
+    : "ru";
+
+  const dictionary = translations[language];
 
   resultsBox.replaceChildren();
 
   const resultMessage = document.createElement("p");
-  resultMessage.textContent = message;
+  resultMessage.textContent = dictionary.connecting;
 
   resultsBox.appendChild(resultMessage);
+
+  try {
+    const response = await fetch(WORKER_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        query: query,
+        language: language
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error("Server returned an error: " + response.status);
+    }
+
+    const data = await response.json();
+
+    if (data.status !== "ok" || data.project !== "Pixel Search") {
+      throw new Error("Unexpected server response");
+    }
+
+    resultMessage.textContent = dictionary.connected;
+
+  } catch (error) {
+    console.error("Pixel Search connection error:", error);
+    resultMessage.textContent = dictionary.connectionError;
+  }
 });
 
 
 // INITIALIZE
 
 setLanguage(languageSelect.value);
+
+
 // SERVICE WORKER REGISTRATION
 
 if ("serviceWorker" in navigator) {
