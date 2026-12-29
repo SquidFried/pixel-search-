@@ -1,4 +1,3 @@
-
 /* =================================
    PIXEL SEARCH — APPLICATION
 ================================= */
@@ -25,9 +24,12 @@ const translations = {
     notConnected: "Поисковая система пока не подключена.",
     connecting: "Проверяем соединение с сервером...",
     connected: "Соединение с сервером Pixel Search установлено. Поиск пока не подключён.",
-    connectionError: "Не удалось связаться с сервером. Попробуйте позже."
+    connectionError: "Не удалось связаться с сервером. Попробуйте позже.",
+    adultGate: "Вам есть 18 лет?",
+    adultYes: "Да",
+    adultNo: "Нет",
+    adultBlocked: "Контент скрыт: подтверждение возраста не получено."
   },
-
   en: {
     heading: "Information Search",
     placeholder: "Enter your search query...",
@@ -40,9 +42,12 @@ const translations = {
     notConnected: "The search engine is not connected yet.",
     connecting: "Checking server connection...",
     connected: "Connection to the Pixel Search server established. Search is not connected yet.",
-    connectionError: "Could not connect to the server. Please try again later."
+    connectionError: "Could not connect to the server. Please try again later.",
+    adultGate: "Are you 18 or older?",
+    adultYes: "Yes",
+    adultNo: "No",
+    adultBlocked: "Content hidden: age confirmation not received."
   },
-
   de: {
     heading: "Informationssuche",
     placeholder: "Suchanfrage eingeben...",
@@ -55,9 +60,12 @@ const translations = {
     notConnected: "Die Suchmaschine ist noch nicht verbunden.",
     connecting: "Serververbindung wird überprüft...",
     connected: "Verbindung zum Pixel-Search-Server hergestellt. Die Suche ist noch nicht verbunden.",
-    connectionError: "Verbindung zum Server fehlgeschlagen. Bitte später erneut versuchen."
+    connectionError: "Verbindung zum Server fehlgeschlagen. Bitte später erneut versuchen.",
+    adultGate: "Sind Sie 18 Jahre oder älter?",
+    adultYes: "Ja",
+    adultNo: "Nein",
+    adultBlocked: "Inhalt verborgen: Altersbestätigung nicht erhalten."
   },
-
   fr: {
     heading: "Recherche d'informations",
     placeholder: "Saisissez votre recherche...",
@@ -70,9 +78,12 @@ const translations = {
     notConnected: "Le moteur de recherche n'est pas encore connecté.",
     connecting: "Vérification de la connexion au serveur...",
     connected: "Connexion au serveur Pixel Search établie. La recherche n'est pas encore connectée.",
-    connectionError: "Impossible de joindre le serveur. Réessayez plus tard."
+    connectionError: "Impossible de joindre le serveur. Réessayez plus tard.",
+    adultGate: "Avez-vous 18 ans ou plus ?",
+    adultYes: "Oui",
+    adultNo: "Non",
+    adultBlocked: "Contenu masqué : confirmation d'âge non reçue."
   },
-
   es: {
     heading: "Búsqueda de información",
     placeholder: "Introduce tu consulta...",
@@ -85,39 +96,32 @@ const translations = {
     notConnected: "El motor de búsqueda aún no está conectado.",
     connecting: "Comprobando la conexión con el servidor...",
     connected: "Conexión con el servidor Pixel Search establecida. La búsqueda aún no está conectada.",
-    connectionError: "No se pudo conectar con el servidor. Inténtalo más tarde."
+    connectionError: "No se pudo conectar con el servidor. Inténtalo más tarde.",
+    adultGate: "¿Tienes 18 años o más?",
+    adultYes: "Sí",
+    adultNo: "No",
+    adultBlocked: "Contenido oculto: no se recibió la confirmación de edad."
   }
 };
-
 
 // APPLY LANGUAGE
 
 function setLanguage(language) {
-  const selectedLanguage = translations[language]
-    ? language
-    : "ru";
-
+  const selectedLanguage = translations[language] ? language : "ru";
   const dictionary = translations[selectedLanguage];
 
   document.documentElement.lang = selectedLanguage;
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
-
-    if (dictionary[key]) {
-      element.textContent = dictionary[key];
-    }
+    if (dictionary[key]) element.textContent = dictionary[key];
   });
 
   document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
     const key = element.dataset.i18nPlaceholder;
-
-    if (dictionary[key]) {
-      element.placeholder = dictionary[key];
-    }
+    if (dictionary[key]) element.placeholder = dictionary[key];
   });
 }
-
 
 // LANGUAGE SELECTOR
 
@@ -125,41 +129,87 @@ languageSelect.addEventListener("change", () => {
   setLanguage(languageSelect.value);
 });
 
+// 18+ GATE (без даты рождения, только кнопка Да/Нет + localStorage)
 
-// SEARCH FORM — WORKER CONNECTION TEST
+const ADULT_STORAGE_KEY = "pixelSearchAdultConfirmed";
+
+function isAdultConfirmed() {
+  try {
+    return localStorage.getItem(ADULT_STORAGE_KEY) === "yes";
+  } catch {
+    return false;
+  }
+}
+
+function setAdultConfirmed(value) {
+  try {
+    localStorage.setItem(ADULT_STORAGE_KEY, value ? "yes" : "no");
+  } catch { /* ignore */ }
+}
+
+function renderAdultGate(dictionary, onConfirmed) {
+  const gate = document.createElement("div");
+  gate.className = "adult-gate";
+
+  const question = document.createElement("p");
+  question.textContent = dictionary.adultGate;
+
+  const yes = document.createElement("button");
+  yes.type = "button";
+  yes.textContent = dictionary.adultYes;
+
+  const no = document.createElement("button");
+  no.type = "button";
+  no.textContent = dictionary.adultNo;
+
+  yes.addEventListener("click", () => {
+    setAdultConfirmed(true);
+    onConfirmed();
+  });
+
+  no.addEventListener("click", () => {
+    setAdultConfirmed(false);
+    gate.replaceChildren();
+    const blocked = document.createElement("p");
+    blocked.textContent = dictionary.adultBlocked;
+    gate.appendChild(blocked);
+  });
+
+  gate.append(question, yes, no);
+  return gate;
+}
+
+// RENDER FORMATTED (текст по шаблону, как есть)
+
+function renderFormatted(formatted) {
+  const pre = document.createElement("pre");
+  pre.className = "formatted-output";
+  pre.textContent = formatted;
+  return pre;
+}
+
+// SEARCH FORM
 
 searchForm.addEventListener("submit", async event => {
   event.preventDefault();
 
   const query = searchInput.value.trim();
+  if (!query) return;
 
-  if (!query) {
-    return;
-  }
-
-  const language = translations[languageSelect.value]
-    ? languageSelect.value
-    : "ru";
-
+  const language = translations[languageSelect.value] ? languageSelect.value : "ru";
   const dictionary = translations[language];
 
   resultsBox.replaceChildren();
 
   const resultMessage = document.createElement("p");
   resultMessage.textContent = dictionary.connecting;
-
   resultsBox.appendChild(resultMessage);
 
   try {
     const response = await fetch(WORKER_URL, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        query: query,
-        language: language
-      })
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query, language })
     });
 
     if (!response.ok) {
@@ -172,7 +222,26 @@ searchForm.addEventListener("submit", async event => {
       throw new Error("Unexpected server response");
     }
 
-    resultMessage.textContent = dictionary.connected;
+    resultsBox.replaceChildren();
+
+    // Если 18+ и не подтверждено — показываем гейт
+    if (data.adult && !isAdultConfirmed()) {
+      const gate = renderAdultGate(dictionary, () => {
+        resultsBox.replaceChildren();
+        if (data.formatted) resultsBox.appendChild(renderFormatted(data.formatted));
+      });
+      resultsBox.appendChild(gate);
+      return;
+    }
+
+    // Обычный вывод: весь собранный текст по шаблону
+    if (data.formatted) {
+      resultsBox.appendChild(renderFormatted(data.formatted));
+    } else {
+      const empty = document.createElement("p");
+      empty.textContent = dictionary.empty;
+      resultsBox.appendChild(empty);
+    }
 
   } catch (error) {
     console.error("Pixel Search connection error:", error);
@@ -180,11 +249,9 @@ searchForm.addEventListener("submit", async event => {
   }
 });
 
-
 // INITIALIZE
 
 setLanguage(languageSelect.value);
-
 
 // SERVICE WORKER REGISTRATION
 
