@@ -179,12 +179,61 @@ function renderAdultGate(dictionary, onConfirmed) {
   return gate;
 }
 
-// RENDER FORMATTED (текст по шаблону, как есть)
+// RENDER FORMATTED — текст по шаблону + кликабельные ссылки
 
 function renderFormatted(formatted) {
   const pre = document.createElement("pre");
   pre.className = "formatted-output";
-  pre.textContent = formatted;
+
+  // Ссылкой считается:
+  //   1) "-> [url]"          (указание на источник по шаблону)
+  //   2) "[текст](url)"      (markdown-ссылка, на всякий случай)
+  //   3) голый http(s)://...
+  const linkPattern =
+    /(->\s*\[([^\]]+)\])|(\[[^\]]+\]\((https?:\/\/[^\s)]+)\))|(https?:\/\/[^\s<>"']+)/g;
+
+  let lastIndex = 0;
+  let match;
+
+  while ((match = linkPattern.exec(formatted)) !== null) {
+    if (match.index > lastIndex) {
+      pre.appendChild(
+        document.createTextNode(formatted.slice(lastIndex, match.index))
+      );
+    }
+
+    let url = null;
+    let label = null;
+
+    if (match[2]) {
+      url = match[2].trim();
+      label = url.replace(/^https?:\/\//, "");
+    } else if (match[4]) {
+      url = match[4].trim();
+      label = match[0].replace(/^\[([^\]]+)\].*$/, "$1");
+    } else if (match[5]) {
+      url = match[5].trim();
+      label = url.replace(/^https?:\/\//, "");
+    }
+
+    if (url && /^https?:\/\//i.test(url)) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.textContent = label || url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      pre.appendChild(a);
+    } else {
+      pre.appendChild(document.createTextNode(match[0]));
+    }
+
+    lastIndex = linkPattern.lastIndex;
+  }
+
+  if (lastIndex < formatted.length) {
+    pre.appendChild(document.createTextNode(formatted.slice(lastIndex)));
+  }
+
   return pre;
 }
 
