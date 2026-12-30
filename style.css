@@ -418,3 +418,38 @@ input:focus-visible {
     font-size: 15px;
   }
 }
+
+/* =================================
+   LINKS (кликабельные ссылки в результатах)
+================================= */
+
+.results-box a,
+.formatted-output a {
+  color: var(--pink);
+  text-decoration: underline;
+  text-decoration-color: var(--pink-muted);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease, text-decoration-color 0.15s ease;
+}
+
+.results-box a:hover,
+.formatted-output a:hover {
+  color: var(--pink-light);
+  text-decoration-color: var(--pink-light);
+}
+
+.results-box a:active,
+.formatted-output a:active {
+  color: var(--pink-muted);
+}
+
+.results-box a:visited,
+.formatted-output a:visited {
+  color: var(--pink-muted);
+}
+
+.results-box a:focus-visible,
+.formatted-output a:focus-visible {
+  outline: 2px solid var(--pink-light);
+  outline-offset: 3px;
+}
