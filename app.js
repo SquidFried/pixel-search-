@@ -41,6 +41,7 @@ const translations = {
     keyNote: "Ключ хранится только у вас в браузере и не передаётся третьим лицам.",
     quotaLabel: "Лимит запросов:",
     quotaRemaining: "осталось",
+    quotaUsed: "Использовано сегодня",
     quotaUnavailable: "не удалось проверить лимит",
     quotaFreeNote: "Бесплатный тариф: 50 запросов/день (сброс в 00:00 UTC)."
   },
@@ -70,6 +71,7 @@ const translations = {
     keyNote: "Key is stored only in your browser and never shared.",
     quotaLabel: "Request limit:",
     quotaRemaining: "remaining",
+    quotaUsed: "Used today",
     quotaUnavailable: "could not check quota",
     quotaFreeNote: "Free tier: 50 requests/day (resets at 00:00 UTC)."
   },
@@ -99,6 +101,7 @@ const translations = {
     keyNote: "Der Schlüssel wird nur in Ihrem Browser gespeichert und nicht weitergegeben.",
     quotaLabel: "Anfragelimit:",
     quotaRemaining: "verbleibend",
+    quotaUsed: "Heute verbraucht",
     quotaUnavailable: "Limit konnte nicht geprüft werden",
     quotaFreeNote: "Kostenloser Tarif: 50 Anfragen/Tag (Reset um 00:00 UTC)."
   },
@@ -128,6 +131,7 @@ const translations = {
     keyNote: "La clé est stockée uniquement dans votre navigateur et n'est jamais partagée.",
     quotaLabel: "Limite de requêtes :",
     quotaRemaining: "restantes",
+    quotaUsed: "Utilisé aujourd'hui",
     quotaUnavailable: "impossible de vérifier la limite",
     quotaFreeNote: "Offre gratuite : 50 requêtes/jour (réinitialisation à 00:00 UTC)."
   },
@@ -157,6 +161,7 @@ const translations = {
     keyNote: "La clave se almacena solo en tu navegador y nunca se comparte.",
     quotaLabel: "Límite de solicitudes:",
     quotaRemaining: "restantes",
+    quotaUsed: "Usado hoy",
     quotaUnavailable: "no se pudo comprobar el límite",
     quotaFreeNote: "Plan gratuito: 50 solicitudes/día (reinicio a las 00:00 UTC)."
   }
@@ -180,7 +185,6 @@ function setLanguage(language) {
     if (dictionary[key]) element.placeholder = dictionary[key];
   });
 
-  // Обновляем тексты панели ключа, если она уже создана
   const keyTitle = document.getElementById("key-title");
   if (keyTitle) keyTitle.textContent = dictionary.keyTitle;
   const keyInput = document.getElementById("api-key-input");
@@ -320,12 +324,12 @@ async function refreshQuota(dictionary) {
     }
 
     const q = data.quota;
-    if (q.remaining !== null && q.limit !== null) {
+    if (q.limit && q.remaining !== null && q.limit > 0) {
       quotaEl.textContent = `${dictionary.quotaLabel} ${q.remaining} / ${q.limit} ${dictionary.quotaRemaining}`;
     } else if (q.used !== null) {
-      quotaEl.textContent = `${dictionary.quotaLabel} ${q.used} (${dictionary.quotaRemaining})`;
+      quotaEl.textContent = `${dictionary.quotaUsed}: ${q.used}`;
     } else {
-      quotaEl.textContent = dictionary.quotaUnavailable;
+      quotaEl.textContent = dictionary.quotaFreeNote;
     }
   } catch {
     quotaEl.textContent = dictionary.quotaUnavailable;
