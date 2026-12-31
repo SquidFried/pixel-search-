@@ -2,7 +2,7 @@
    PIXEL SEARCH — SERVICE WORKER
 ================================= */
 
-const CACHE_NAME = "pixel-search-v2";
+const CACHE_NAME = "pixel-search-v3";
 
 const FILES_TO_CACHE = [
   "./",
@@ -13,21 +13,14 @@ const FILES_TO_CACHE = [
   "./assets/icons/logo.png"
 ];
 
-
-// INSTALL
-
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
       return cache.addAll(FILES_TO_CACHE);
     })
   );
-
   self.skipWaiting();
 });
-
-
-// ACTIVATE
 
 self.addEventListener("activate", event => {
   event.waitUntil(
@@ -39,12 +32,8 @@ self.addEventListener("activate", event => {
       );
     })
   );
-
   self.clients.claim();
 });
-
-
-// FETCH
 
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") {
