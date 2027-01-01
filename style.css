@@ -572,3 +572,172 @@ input:focus-visible {
 .formatted-output a:visited {
   color: var(--pink-muted);
 }
+
+/* =================================
+   CUSTOM LANGUAGE DROPDOWN
+================================= */
+
+.lang-dropdown {
+  position: relative;
+}
+
+.lang-button {
+  min-height: 38px;
+  padding: 6px 12px;
+
+  color: var(--pink-light);
+  background: var(--surface);
+
+  border: 1px solid var(--pink-muted);
+  border-radius: 3px;
+
+  font-family: inherit;
+  font-size: 14px;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.lang-button:hover {
+  background: var(--surface-light);
+  border-color: var(--pink);
+}
+
+.lang-arrow {
+  font-size: 11px;
+  color: var(--pink-muted);
+  transition: transform 0.15s ease;
+}
+
+.lang-dropdown.is-open .lang-arrow {
+  transform: rotate(180deg);
+}
+
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+
+  min-width: 84px;
+  margin: 0;
+  padding: 4px;
+
+  list-style: none;
+
+  background: var(--surface);
+  border: 1px solid var(--pink-muted);
+  border-radius: 3px;
+
+  z-index: 20;
+  display: none;
+}
+
+.lang-dropdown.is-open .lang-menu {
+  display: block;
+}
+
+.lang-option {
+  padding: 6px 10px;
+  font-size: 14px;
+  color: var(--pink-light);
+  cursor: pointer;
+  border-radius: 2px;
+}
+
+.lang-option:hover,
+.lang-option.is-active {
+  background: var(--surface-light);
+  color: var(--pink);
+}
+
+/* =================================
+   SETTINGS PANEL (key-panel)
+================================= */
+
+.key-panel[hidden] {
+  display: none;
+}
+
+.key-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.key-panel h3 {
+  color: var(--pink-light);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.key-panel input {
+  min-height: 40px;
+  padding: 8px 12px;
+  color: var(--text);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  font-family: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.key-panel input:focus {
+  border-color: var(--pink-muted);
+}
+
+.key-panel button {
+  align-self: flex-start;
+  min-height: 38px;
+  padding: 6px 14px;
+  color: var(--pink-light);
+  background: var(--surface-light);
+  border: 1px solid var(--pink-muted);
+  border-radius: 3px;
+  font-size: 14px;
+}
+
+.key-panel button:hover {
+  border-color: var(--pink);
+}
+
+.key-get-link {
+  color: var(--pink);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.key-note {
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.key-status {
+  color: var(--pink-light);
+  font-size: 13px;
+  min-height: 18px;
+}
+
+@media (max-width: 600px) {
+  .lang-button {
+    padding: 5px 8px;
+    font-size: 13px;
+    min-height: 34px;
+  }
+
+  .lang-menu {
+    min-width: 72px;
+  }
+
+  .lang-option {
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+}
