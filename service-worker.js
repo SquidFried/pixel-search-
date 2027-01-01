@@ -2,7 +2,7 @@
    PIXEL SEARCH — SERVICE WORKER
 ================================= */
 
-const CACHE_NAME = "pixel-search-v7";
+const CACHE_NAME = "pixel-search-v8";
 
 const FILES_TO_CACHE = [
   "./",
