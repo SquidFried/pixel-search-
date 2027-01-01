@@ -1,13 +1,20 @@
 /* =================================
    PIXEL SEARCH — APPLICATION
-   BYOK + OpenRouter + Quota + Clickable Links + 18+ Gate
+   BYOK + OpenRouter + Quota + Clickable Links + 18+ Gate + Custom Lang + Settings
 ================================= */
 
 const WORKER_URL = "https://pixel-search-api.diggog466.workers.dev/";
 const KEY_STORAGE = "pixelSearchOpenRouterKey";
 const ADULT_STORAGE_KEY = "pixelSearchAdultConfirmed";
 
-const languageSelect = document.getElementById("language");
+const settingsButton = document.getElementById("settings-button");
+const settingsPanel = document.getElementById("key-panel");
+const langDropdown = document.getElementById("lang-dropdown");
+const langButton = document.getElementById("lang-button");
+const langMenu = document.getElementById("lang-menu");
+const langCurrent = document.getElementById("lang-current");
+const langOptions = document.querySelectorAll(".lang-option");
+
 const searchForm = document.getElementById("search-form");
 const searchInput = document.getElementById("search-input");
 const resultsBox = document.getElementById("results");
@@ -174,11 +181,22 @@ const translations = {
 
 // APPLY LANGUAGE
 
+let currentLanguage = "ru";
+
 function setLanguage(language) {
   const selectedLanguage = translations[language] ? language : "ru";
-  const dictionary = translations[selectedLanguage];
+  currentLanguage = selectedLanguage;
 
+  const dictionary = translations[selectedLanguage];
   document.documentElement.lang = selectedLanguage;
+
+  if (langCurrent) {
+    langCurrent.textContent = selectedLanguage.toUpperCase();
+  }
+
+  langOptions.forEach(opt => {
+    opt.classList.toggle("is-active", opt.dataset.lang === selectedLanguage);
+  });
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
     const key = element.dataset.i18n;
@@ -189,24 +207,51 @@ function setLanguage(language) {
     const key = element.dataset.i18nPlaceholder;
     if (dictionary[key]) element.placeholder = dictionary[key];
   });
-
-  const keyTitle = document.getElementById("key-title");
-  if (keyTitle) keyTitle.textContent = dictionary.keyTitle;
-  const keyInput = document.getElementById("api-key-input");
-  if (keyInput) keyInput.placeholder = dictionary.keyPlaceholder;
-  const keyBtn = document.getElementById("api-key-save");
-  if (keyBtn) keyBtn.textContent = dictionary.keySave;
-  const keyGet = document.getElementById("api-key-get");
-  if (keyGet) keyGet.textContent = dictionary.keyGet;
-  const keyNote = document.getElementById("key-note");
-  if (keyNote) keyNote.textContent = dictionary.keyNote;
-  const quotaNote = document.getElementById("quota-note");
-  if (quotaNote) quotaNote.textContent = dictionary.quotaFreeNote;
 }
 
-languageSelect.addEventListener("change", () => {
-  setLanguage(languageSelect.value);
-  refreshQuota(translations[languageSelect.value] || translations.ru);
+// CUSTOM LANGUAGE DROPDOWN
+
+function closeLangMenu() {
+  langDropdown.classList.remove("is-open");
+  langButton.setAttribute("aria-expanded", "false");
+}
+
+langButton.addEventListener("click", event => {
+  event.stopPropagation();
+  const isOpen = langDropdown.classList.toggle("is-open");
+  langButton.setAttribute("aria-expanded", isOpen ? "true" : "false");
+});
+
+langMenu.addEventListener("click", event => {
+  const option = event.target.closest(".lang-option");
+  if (!option) return;
+
+  setLanguage(option.dataset.lang);
+  closeLangMenu();
+  refreshQuota(translations[currentLanguage] || translations.ru);
+});
+
+document.addEventListener("click", event => {
+  if (!langDropdown.contains(event.target)) {
+    closeLangMenu();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") {
+    closeLangMenu();
+  }
+});
+
+// SETTINGS TOGGLE
+
+settingsButton.addEventListener("click", () => {
+  const isHidden = settingsPanel.hasAttribute("hidden");
+  if (isHidden) {
+    settingsPanel.removeAttribute("hidden");
+  } else {
+    settingsPanel.setAttribute("hidden", "");
+  }
 });
 
 // 18+ GATE
@@ -341,75 +386,27 @@ async function refreshQuota(dictionary) {
   }
 }
 
-// KEY PANEL
+// KEY INPUT SAVE
 
-function createKeyPanel() {
-  const panel = document.createElement("section");
-  panel.className = "key-panel";
-  panel.id = "key-panel";
+const keyInput = document.getElementById("api-key-input");
+const keySaveBtn = document.getElementById("api-key-save");
+const keyStatus = document.getElementById("api-key-status");
 
-  const title = document.createElement("h3");
-  title.id = "key-title";
-  title.textContent = "Ключ OpenRouter (BYOK)";
-
-  const input = document.createElement("input");
-  input.type = "password";
-  input.id = "api-key-input";
-  input.placeholder = "Вставьте ваш API-ключ sk-or-v1-...";
-  input.autocomplete = "off";
-
-  const saveBtn = document.createElement("button");
-  saveBtn.type = "button";
-  saveBtn.id = "api-key-save";
-  saveBtn.textContent = "СОХРАНИТЬ КЛЮЧ";
-
-  const getLink = document.createElement("a");
-  getLink.id = "api-key-get";
-  getLink.href = "https://openrouter.ai/keys";
-  getLink.target = "_blank";
-  getLink.rel = "noopener noreferrer";
-  getLink.textContent = "Получить бесплатный ключ ↗";
-  getLink.className = "key-get-link";
-
-  const quota = document.createElement("p");
-  quota.id = "api-key-quota";
-  quota.className = "key-status";
-
-  const quotaNote = document.createElement("p");
-  quotaNote.id = "quota-note";
-  quotaNote.className = "key-note";
-  quotaNote.textContent = "Бесплатный тариф: 50 запросов/день (сброс в 00:00 UTC).";
-
-  const note = document.createElement("p");
-  note.id = "key-note";
-  note.className = "key-note";
-  note.textContent = "Ключ хранится только у вас в браузере и не передаётся третьим лицам.";
-
-  const status = document.createElement("p");
-  status.id = "api-key-status";
-  status.className = "key-status";
-
-  panel.append(title, input, saveBtn, getLink, quota, quotaNote, note, status);
-
-  const stored = localStorage.getItem(KEY_STORAGE);
-  if (stored) input.value = stored;
-
-  saveBtn.addEventListener("click", () => {
-    const val = input.value.trim();
-    if (!val) {
-      status.textContent = "Ключ пустой.";
-      return;
-    }
-    localStorage.setItem(KEY_STORAGE, val);
-    status.textContent = "Ключ сохранён локально в браузере.";
-    refreshQuota(translations[languageSelect.value] || translations.ru);
-  });
-
-  const resultsSection = document.querySelector(".results-section");
-  if (resultsSection) {
-    resultsSection.parentNode.insertBefore(panel, resultsSection);
-  }
+const storedKey = localStorage.getItem(KEY_STORAGE);
+if (storedKey && keyInput) {
+  keyInput.value = storedKey;
 }
+
+keySaveBtn.addEventListener("click", () => {
+  const val = keyInput.value.trim();
+  if (!val) {
+    keyStatus.textContent = "Ключ пустой.";
+    return;
+  }
+  localStorage.setItem(KEY_STORAGE, val);
+  keyStatus.textContent = translations[currentLanguage].keySaved;
+  refreshQuota(translations[currentLanguage] || translations.ru);
+});
 
 // SEARCH FORM
 
@@ -419,7 +416,7 @@ searchForm.addEventListener("submit", async event => {
   const query = searchInput.value.trim();
   if (!query) return;
 
-  const language = translations[languageSelect.value] ? languageSelect.value : "ru";
+  const language = currentLanguage;
   const dictionary = translations[language];
 
   const userKey = (localStorage.getItem(KEY_STORAGE) || "").trim();
@@ -436,7 +433,6 @@ searchForm.addEventListener("submit", async event => {
   resultMessage.textContent = dictionary.connecting;
   resultsBox.appendChild(resultMessage);
 
-  // Таймер: через 3 секунды показываем предупреждение о долгой загрузке
   const slowTimer = setTimeout(() => {
     const slowMessage = document.createElement("p");
     slowMessage.textContent = dictionary.slowLoading;
@@ -498,9 +494,8 @@ searchForm.addEventListener("submit", async event => {
 
 // INITIALIZE
 
-createKeyPanel();
-setLanguage(languageSelect.value);
-refreshQuota(translations[languageSelect.value] || translations.ru);
+setLanguage("ru");
+refreshQuota(translations.ru);
 
 // SERVICE WORKER REGISTRATION
 
