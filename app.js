@@ -26,6 +26,7 @@ const translations = {
     settings: "НАСТРОЙКИ",
     notConnected: "Поисковая система пока не подключена.",
     connecting: "Проверяем соединение с сервером...",
+    slowLoading: "Загрузка может занять 10–30 секунд. Пожалуйста, подождите.",
     connected: "Соединение с сервером Pixel Search установлено.",
     connectionError: "Не удалось связаться с сервером. Попробуйте позже.",
     adultGate: "Вам есть 18 лет?",
@@ -56,6 +57,7 @@ const translations = {
     settings: "SETTINGS",
     notConnected: "The search engine is not connected yet.",
     connecting: "Checking server connection...",
+    slowLoading: "Loading may take 10–30 seconds. Please wait.",
     connected: "Connection to the Pixel Search server established.",
     connectionError: "Could not connect to the server. Please try again later.",
     adultGate: "Are you 18 or older?",
@@ -86,6 +88,7 @@ const translations = {
     settings: "EINSTELLUNGEN",
     notConnected: "Die Suchmaschine ist noch nicht verbunden.",
     connecting: "Serververbindung wird überprüft...",
+    slowLoading: "Die Suche kann 10–30 Sekunden dauern. Bitte warten.",
     connected: "Verbindung zum Pixel-Search-Server hergestellt.",
     connectionError: "Verbindung zum Server fehlgeschlagen. Bitte später erneut versuchen.",
     adultGate: "Sind Sie 18 Jahre oder älter?",
@@ -116,6 +119,7 @@ const translations = {
     settings: "PARAMÈTRES",
     notConnected: "Le moteur de recherche n'est pas encore connecté.",
     connecting: "Vérification de la connexion au serveur...",
+    slowLoading: "La recherche peut prendre 10–30 secondes. Veuillez patienter.",
     connected: "Connexion au serveur Pixel Search établie.",
     connectionError: "Impossible de joindre le serveur. Réessayez plus tard.",
     adultGate: "Avez-vous 18 ans ou plus ?",
@@ -146,6 +150,7 @@ const translations = {
     settings: "AJUSTES",
     notConnected: "El motor de búsqueda aún no está conectado.",
     connecting: "Comprobando la conexión con el servidor...",
+    slowLoading: "La búsqueda puede tardar 10–30 segundos. Por favor, espera.",
     connected: "Conexión con el servidor Pixel Search establecida.",
     connectionError: "No se pudo conectar con el servidor. Inténtalo más tarde.",
     adultGate: "¿Tienes 18 años o más?",
@@ -431,6 +436,15 @@ searchForm.addEventListener("submit", async event => {
   resultMessage.textContent = dictionary.connecting;
   resultsBox.appendChild(resultMessage);
 
+  // Таймер: через 3 секунды показываем предупреждение о долгой загрузке
+  const slowTimer = setTimeout(() => {
+    const slowMessage = document.createElement("p");
+    slowMessage.textContent = dictionary.slowLoading;
+    slowMessage.style.color = "var(--pink-light)";
+    slowMessage.style.marginTop = "8px";
+    resultsBox.appendChild(slowMessage);
+  }, 3000);
+
   try {
     const response = await fetch(WORKER_URL, {
       method: "POST",
@@ -440,6 +454,8 @@ searchForm.addEventListener("submit", async event => {
       },
       body: JSON.stringify({ query, language })
     });
+
+    clearTimeout(slowTimer);
 
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
@@ -474,6 +490,7 @@ searchForm.addEventListener("submit", async event => {
     refreshQuota(dictionary);
 
   } catch (error) {
+    clearTimeout(slowTimer);
     console.error("Pixel Search connection error:", error);
     resultMessage.textContent = dictionary.connectionError + " (" + error.message + ")";
   }
