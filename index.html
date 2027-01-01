@@ -40,13 +40,27 @@
 
       <div class="header-actions">
 
-        <select id="language" aria-label="Language">
-          <option value="ru">RU</option>
-          <option value="en">EN</option>
-          <option value="de">DE</option>
-          <option value="fr">FR</option>
-          <option value="es">ES</option>
-        </select>
+        <!-- Кастомный выбор языка -->
+        <div class="lang-dropdown" id="lang-dropdown">
+          <button
+            type="button"
+            class="lang-button"
+            id="lang-button"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <span id="lang-current">RU</span>
+            <span class="lang-arrow">▾</span>
+          </button>
+
+          <ul class="lang-menu" id="lang-menu" role="listbox">
+            <li role="option" data-lang="ru" class="lang-option is-active">RU</li>
+            <li role="option" data-lang="en" class="lang-option">EN</li>
+            <li role="option" data-lang="de" class="lang-option">DE</li>
+            <li role="option" data-lang="fr" class="lang-option">FR</li>
+            <li role="option" data-lang="es" class="lang-option">ES</li>
+          </ul>
+        </div>
 
         <button
           type="button"
@@ -60,6 +74,45 @@
       </div>
     </header>
 
+    <!-- SETTINGS PANEL -->
+    <section class="key-panel" id="key-panel" hidden>
+      <h3 id="key-title" data-i18n="keyTitle">Ключ OpenRouter (BYOK)</h3>
+
+      <input
+        type="password"
+        id="api-key-input"
+        data-i18n-placeholder="keyPlaceholder"
+        placeholder="Вставьте ваш API-ключ sk-or-v1-..."
+        autocomplete="off"
+      >
+
+      <button type="button" id="api-key-save" data-i18n="keySave">
+        СОХРАНИТЬ КЛЮЧ
+      </button>
+
+      <a
+        id="api-key-get"
+        class="key-get-link"
+        href="https://openrouter.ai/keys"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-i18n="keyGet"
+      >
+        Получить бесплатный ключ ↗
+      </a>
+
+      <p id="api-key-quota" class="key-status"></p>
+
+      <p id="quota-note" class="key-note" data-i18n="quotaFreeNote">
+        Бесплатный тариф: 50 запросов/день (сброс в 00:00 UTC).
+      </p>
+
+      <p id="key-note" class="key-note" data-i18n="keyNote">
+        Ключ хранится только у вас в браузере и не передаётся третьим лицам.
+      </p>
+
+      <p id="api-key-status" class="key-status"></p>
+    </section>
 
     <!-- SEARCH -->
     <section class="search-section">
@@ -89,7 +142,6 @@
 
     </section>
 
-
     <!-- RESULTS -->
     <section class="results-section">
 
@@ -107,7 +159,6 @@
 
     </section>
 
-
     <!-- VPN NOTICE -->
     <aside class="vpn-notice">
 
@@ -116,7 +167,6 @@
       </p>
 
     </aside>
-
 
     <!-- FOOTER -->
     <footer class="footer">
